@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <title>旨龙 Digital Archive</title>
+  <style>
+    html, body { margin: 0; min-width: 320px; background: #030405; }
+    body { overflow-x: hidden; }
+  </style>
+</head>
+<body>
+<div id="digital-archive-full-preview">
+  <style>
+    #digital-archive-full-preview {
+      --dap-black: #030405;
+      --dap-red: #410c01;
+      --dap-talents-red: #5a1706;
+      --dap-gold: #c8a45d;
+      --dap-line: rgba(255,255,255,.24);
+      --dap-text: rgba(255,255,255,.9);
+      --dap-font-serif: 'Arsenica Trial Light', 'Songti SC', 'STSong', 'SimSun', serif;
+      position: relative;
+      overflow: hidden;
+      background: var(--dap-black);
+      color: var(--dap-text);
+      font-family: Inter, Arial, sans-serif;
+    }
+    #digital-archive-full-preview * { box-sizing: border-box; }
+    #digital-archive-full-preview a { color: inherit; text-decoration: none; }
+    #digital-archive-full-preview .dap-glow-cursor {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      mix-blend-mode: plus-lighter;
+      filter: brightness(2.15);
+      will-change: transform;
+    }
+    #digital-archive-full-preview .dap-glow-hotspot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 71;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle, #fff 0 18%, #eab308 48%, transparent 76%);
+      filter: brightness(2.15);
+      mix-blend-mode: plus-lighter;
+      will-change: transform;
+    }
+    @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+      #digital-archive-full-preview .dap-glow-cursor,
+      #digital-archive-full-preview .dap-glow-hotspot { display: none; }
+    }
+    #digital-archive-full-preview .dap-nav {
+      position: fixed;
+      z-index: 20;
+      top: 10px;
+      left: 50%;
+      display: flex;
+      width: min(1120px, calc(100% - 18px));
+      height: 78px;
+      margin: 0;
+      transform: translateX(-50%);
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 68px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: .12em;
+      overflow: visible;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.24));
+    }
+    #digital-archive-full-preview .dap-scroll-frame {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    #digital-archive-full-preview .dap-scroll-frame path {
+      fill: none;
+      stroke: rgba(255,255,255,.5);
+      stroke-width: 1.4;
+      vector-effect: non-scaling-stroke;
+    }
+    #digital-archive-full-preview .dap-scroll-frame .dap-scroll-fill {
+      fill: transparent;
+      stroke: rgba(255,255,255,.42);
+    }
+    #digital-archive-full-preview .dap-nav > a { position: relative; z-index: 1; }
+    #digital-archive-full-preview .dap-mark { display: grid; width: 48px; height: 48px; place-items: center; letter-spacing: 0; }
+    #digital-archive-full-preview .dap-mark img { display: block; width: 46px; height: 46px; object-fit: contain; transition: transform .3s ease; }
+    #digital-archive-full-preview .dap-mark:hover img { transform: scale(1.08); }
+    #digital-archive-full-preview .dap-section { position: relative; overflow: hidden; }
+    #digital-archive-full-preview .dap-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(.42);
+    }
+    #digital-archive-full-preview .dap-content { position: relative; z-index: 2; width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    #digital-archive-full-preview .dap-serif { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
+    #digital-archive-full-preview .dap-hero {
+      min-height: 1080px;
+      display: grid;
+      grid-template-rows: 540px 1fr;
+      place-items: center;
+      text-align: center;
+    }
+    #digital-archive-full-preview .dap-hero > .dap-content { grid-row: 1; align-self: start; padding-top: 105px; }
+    #digital-archive-full-preview .dap-image-page::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,.22);
+    }
+    #digital-archive-full-preview .dap-hero .dap-bg { filter: none; }
+    #digital-archive-full-preview .dap-hero-title { display: block; width: min(660px,86vw); height: auto; margin-right: calc((100% - 100vw) / 2); margin-left: auto; transform: translateY(-9vh); }
+    #digital-archive-full-preview .dap-interlude { padding: 19.2vh 0 0; background: #000; overflow: hidden; }
+    #digital-archive-full-preview .dap-interlude-frame { position: relative; width: 100%; aspect-ratio: 3024/1964; min-height: 0; overflow: hidden; }
+    #digital-archive-full-preview .dap-interlude-frame::before,
+    #digital-archive-full-preview .dap-interlude-frame::after { content: ''; position: absolute; right: -2%; left: -2%; z-index: 2; height: 15%; pointer-events: none; filter: blur(12px); }
+    #digital-archive-full-preview .dap-interlude-frame::before { top: -2%; background: linear-gradient(180deg,#000 0%,rgba(0,0,0,.88) 42%,transparent 100%); }
+    #digital-archive-full-preview .dap-interlude-frame::after { bottom: -2%; background: linear-gradient(0deg,#000 0%,rgba(0,0,0,.84) 38%,transparent 100%); }
+    #digital-archive-full-preview .dap-interlude-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    #digital-archive-full-preview .dap-world-title { position: absolute; top: 8vh; left: 8%; z-index: 3; display: block; width: clamp(190px,24vw,360px); height: auto; object-fit: contain; }
+    #digital-archive-full-preview .dap-interlude-caption-wrap { display: flex; width: 100%; height: 28vh; align-items: center; justify-content: center; padding: 24px; background: #000; }
+    #digital-archive-full-preview .dap-interlude-caption { position: relative; top: 14px; display: block; width: min(40vw,500px); max-width: 100%; max-height: calc(28vh - 48px); object-fit: contain; }
+    #digital-archive-full-preview .dap-world-copy { position: absolute; top: 21%; left: 56%; z-index: 3; width: 28%; max-width: 390px; margin: 0; color: #c5c9cc; font-size: clamp(19px,1.65vw,27px); font-weight: 300; line-height: 2.15; letter-spacing: .12em; text-shadow: 0 2px 14px rgba(0,0,0,.9); }
+    #digital-archive-full-preview .dap-showcase {
+      min-height: 430px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+    #digital-archive-full-preview .dap-showcase::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 1;
+      height: 34%;
+      background: linear-gradient(180deg, #000, rgba(0,0,0,.56) 46%, transparent);
+    }
+    #digital-archive-full-preview .dap-showcase::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1;
+      height: 82%;
+      background: linear-gradient(180deg, transparent, rgba(90,23,6,.58) 54%, var(--dap-talents-red));
+    }
+    #digital-archive-full-preview .dap-showcase h2 { margin: 0; font-size: clamp(42px, 7vw, 70px); }
+    #digital-archive-full-preview .dap-showcase p { margin: 22px 0 0; font-size: 26px; line-height: 1.35; }
+    #digital-archive-full-preview .dap-talents { padding: 0; background: var(--dap-talents-red); }
+    #digital-archive-full-preview .dap-talents > .dap-content { padding-top: 52px; }
+    #digital-archive-full-preview .dap-divider { height: 1px; background: rgba(200,164,93,.82); }
+    #digital-archive-full-preview .dap-person { display: flex; height: 50px; margin: 0 0 15px; align-items: center; }
+    #digital-archive-full-preview .dap-person img { display: block; width: auto; height: 50px; object-fit: contain; }
+    #digital-archive-full-preview .dap-photo-grid { display: grid; gap: 80px; margin-top: 64px; }
+    #digital-archive-full-preview .dap-photo { display: grid; grid-template-columns: minmax(0,1fr) 50%; align-items: center; gap: 56px; margin: 0; }
+    #digital-archive-full-preview .dap-photo { margin: 0; }
+    #digital-archive-full-preview .dap-photo img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border: 1px solid rgba(255,255,255,.18); border-radius: 8px; }
+    #digital-archive-full-preview .dap-photo figcaption { display: none; }
+    #digital-archive-full-preview .dap-photo-copy { display: flex; align-self: stretch; align-items: center; justify-content: center; color: #d8b873; font-family: Arial, sans-serif; font-size: clamp(15px,1.25vw,19px); font-weight: 300; line-height: 1.95; letter-spacing: .08em; text-align: left; text-shadow: 0 2px 12px rgba(0,0,0,.72); }
+    #digital-archive-full-preview .dap-photo > img { grid-column: 2; grid-row: 1; }
+    #digital-archive-full-preview .dap-accordion { display: flex; height: 330px; gap: 8px; margin-top: 130px; }
+    #digital-archive-full-preview .dap-panel { position: relative; flex: 1; min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.24); border-radius: 12px; background: #120604; cursor: pointer; transition: flex .55s ease; }
+    #digital-archive-full-preview .dap-panel[data-active='true'] { flex: 4.3; border-color: rgba(255,255,255,.7); }
+    #digital-archive-full-preview .dap-panel img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(.52); }
+    #digital-archive-full-preview .dap-panel[data-color='true'] img { object-position: 68% center; filter: none; }
+    #digital-archive-full-preview .dap-panel span { position: absolute; left: 15px; bottom: 15px; opacity: 0; font-size: 10px; letter-spacing: .16em; }
+    #digital-archive-full-preview .dap-panel[data-active='true'] span { opacity: 1; }
+    #digital-archive-full-preview .dap-monster-note { margin: 16px 0 28px; color: #d8b873; font-size: 14px; font-weight: 300; letter-spacing: .16em; }
+    #digital-archive-full-preview .dap-note-dialog {
+      position: fixed;
+      inset: 0;
+      width: min(420px, calc(100vw - 48px), calc((100vh - 72px) * .6667));
+      aspect-ratio: 2/3;
+      margin: auto;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid rgba(216,184,115,.58);
+      border-radius: 4px;
+      background: linear-gradient(155deg, rgba(90,23,6,.98), rgba(24,7,3,.98));
+      box-shadow: 0 28px 90px rgba(0,0,0,.56), inset 0 0 0 1px rgba(255,255,255,.04);
+      animation: dap-note-rise .28s cubic-bezier(.22,1,.36,1) both;
+    }
+    #digital-archive-full-preview .dap-note-dialog::backdrop {
+      background: rgba(3,2,1,.72);
+      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(7px);
+      animation: dap-note-fade .22s ease-out both;
+    }
+    #digital-archive-full-preview .dap-note-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #digital-archive-full-preview .dap-note-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: grid;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,.22);
+      color: rgba(255,255,255,.82);
+      font: 300 22px/1 Arial, sans-serif;
+      cursor: pointer;
+      z-index: 1;
+    }
+    #digital-archive-full-preview .dap-note-close:hover,
+    #digital-archive-full-preview .dap-note-close:focus-visible { background: rgba(0,0,0,.42); color: #fff; outline: 1px solid rgba(216,184,115,.72); }
+    @keyframes dap-note-fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes dap-note-rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    #digital-archive-full-preview .dap-quote { width: 100%; aspect-ratio: 1258/654; min-height: 0; margin-top: -2px; background: var(--dap-talents-red); }
+    #digital-archive-full-preview .dap-quote .dap-bg { object-fit: contain; filter: none; }
+    #digital-archive-full-preview .dap-red-transition {
+      position: absolute;
+      inset: -2px 0 auto;
+      z-index: 1;
+      height: calc(32% + 2px);
+      background: linear-gradient(180deg, var(--dap-talents-red), rgba(90,23,6,.55) 48%, transparent);
+    }
+    #digital-archive-full-preview .dap-quote::before {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1;
+      height: 48%;
+      background: linear-gradient(180deg, rgba(164,47,12,0) 0%, rgba(164,47,12,.58) 24%, #a42f0c 66%, #a42f0c 100%);
+    }
+    #digital-archive-full-preview .dap-black-page { min-height: 100vh; background: #000; }
+    #digital-archive-full-preview .dap-circular-page { min-height: 100vh; display: flex; align-items: center; padding: 80px 0; background: #000; }
+    #digital-archive-full-preview .dap-circular-heading { position: absolute; top: 24px; right: clamp(24px,6vw,72px); z-index: 7; margin: 0; color: #d0a85a; font-family: var(--dap-font-serif),'Songti SC','STSong',serif; font-size: clamp(34px,4vw,52px); font-weight: 400; letter-spacing: .08em; line-height: 1; text-align: right; }
+    #digital-archive-full-preview .dap-circular-spacer {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      align-items: center;
+      gap: 8vw;
+      height: 83vh;
+      padding: 12vh 7vw 6vh;
+      overflow: hidden;
+      background: #000;
+    }
+    #digital-archive-full-preview .dap-sticker-poster { display: flex; min-width: 0; height: 100%; margin: 0; align-items: flex-start; justify-content: center; }
+    #digital-archive-full-preview .dap-sticker-poster img { display: block; width: auto; max-width: 100%; height: auto; max-height: 61vh; object-fit: contain; }
+    #digital-archive-full-preview .dap-sticker-poster:last-child img { max-height: 56vh; }
+    #digital-archive-full-preview .dap-circular-tail { min-height: 115vh; padding: 0 clamp(24px,6vw,72px); background: #000; }
+    #digital-archive-full-preview .dap-circular-tail-inner { width: min(1120px,100%); margin-inline: auto; }
+    #digital-archive-full-preview .dap-circular-tail-rule { border-top: 1px solid rgba(191,195,199,.7); }
+    #digital-archive-full-preview .dap-circular-tail-label { margin: 20px 0 0; color: #bfc3c7; text-align: left; font-size: 14px; letter-spacing: .2em; }
+    #digital-archive-full-preview .dap-poster-grid { display: grid; width: min(900px,100%); grid-template-columns: repeat(2,minmax(0,1fr)); gap: 128px; margin: 48px auto 0; }
+    #digital-archive-full-preview .dap-world-mountain-wrap { position: relative; left: 50%; width: 100vw; margin: 12vh 0 0 -50vw; overflow: hidden; }
+    #digital-archive-full-preview .dap-world-mountain-wrap::before,
+    #digital-archive-full-preview .dap-world-mountain-wrap::after { content: ''; position: absolute; right: 0; left: 0; z-index: 1; height: 38%; pointer-events: none; }
+    #digital-archive-full-preview .dap-world-mountain-wrap::before { top: 0; height: 76%; background: linear-gradient(180deg,#000 0%,rgba(0,0,0,.94) 24%,rgba(0,0,0,.68) 58%,rgba(0,0,0,.26) 82%,transparent 100%); }
+    #digital-archive-full-preview .dap-world-mountain-wrap::after { bottom: 0; background: linear-gradient(0deg,#000 0%,rgba(0,0,0,.92) 22%,rgba(0,0,0,.5) 62%,transparent 100%); }
+    #digital-archive-full-preview .dap-world-mountain-banner { display: block; width: 100%; height: auto; object-fit: cover; filter: brightness(.52); }
+    #digital-archive-full-preview .dap-ue-scenes-title { position: absolute; bottom: 5%; left: clamp(24px,6vw,72px); z-index: 2; display: block; width: clamp(130px,15vw,250px); height: auto; object-fit: contain; }
+    #digital-archive-full-preview .dap-after-mountain-page { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 8vh; padding: 6vh 0 0; background: #000; }
+    #digital-archive-full-preview .dap-video-placeholder { width: min(88vw,1360px); aspect-ratio: 16/9; flex: none; overflow: hidden; border: 1px solid rgba(191,195,199,.8); background: #000; }
+    #digital-archive-full-preview .dap-video-placeholder video { display: block; width: 100%; height: 100%; object-fit: contain; }
+    #digital-archive-full-preview .dap-ending-page { position: relative; width: 100%; height: min(36vh,350px); min-height: 220px; overflow: hidden; background: #000; }
+    #digital-archive-full-preview .dap-ending-page img { display: block; width: 100%; height: 100%; object-fit: cover; filter: brightness(.58); }
+    #digital-archive-full-preview .dap-ending-page::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 48%; background: linear-gradient(180deg,#000 0%,rgba(0,0,0,.65) 48%,transparent 100%); pointer-events: none; }
+    #digital-archive-full-preview .dap-poster { display: flex; justify-content: flex-end; margin: 0; }
+    #digital-archive-full-preview .dap-poster:last-child { justify-content: flex-start; }
+    #digital-archive-full-preview .dap-poster img { width: 100%; max-width: 360px; aspect-ratio: 2/3; object-fit: contain; }
+    #digital-archive-full-preview .dap-circular-wrap { position: relative; width: min(380px, calc(100% - 48px)); height: 82vh; min-height: 560px; max-height: 760px; margin-right: auto; margin-left: clamp(24px,6vw,72px); overflow: hidden; }
+    #digital-archive-full-preview .dap-circular-gallery { width: 100%; height: 100%; overflow-x: hidden; overflow-y: auto; cursor: grab; scrollbar-width: none; user-select: none; touch-action: pan-x; }
+    #digital-archive-full-preview .dap-circular-gallery::-webkit-scrollbar { display: none; }
+    #digital-archive-full-preview .dap-circular-gallery[data-dragging='true'] { cursor: grabbing; }
+    #digital-archive-full-preview .dap-circular-track { display: flex; width: 100%; height: max-content; flex-direction: column; align-items: flex-start; gap: 34px; padding: 120px 0; }
+    #digital-archive-full-preview .dap-circular-item { position: relative; width: min(78%,280px); aspect-ratio: 2/3; flex: none; margin: 0; overflow: hidden; border: 0; border-radius: 5px; background: #070707; transition: filter .22s ease, transform .5s cubic-bezier(.22,1,.36,1); }
+    #digital-archive-full-preview .dap-circular-item:hover { filter: brightness(1.08); transform: scale(1.015); }
+    #digital-archive-full-preview .dap-circular-item img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    #digital-archive-full-preview .dap-circular-item::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.76)); pointer-events: none; }
+    #digital-archive-full-preview .dap-circular-wrap::before,
+    #digital-archive-full-preview .dap-circular-wrap::after { content: ''; position: absolute; z-index: 5; right: 0; left: 0; height: 25%; pointer-events: none; -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+    #digital-archive-full-preview .dap-circular-wrap::before { top: 0; background: linear-gradient(180deg,#000 0%,rgba(0,0,0,.84) 30%,transparent 100%); -webkit-mask-image: linear-gradient(180deg,#000 0%,#000 35%,transparent 100%); mask-image: linear-gradient(180deg,#000 0%,#000 35%,transparent 100%); }
+    #digital-archive-full-preview .dap-circular-wrap::after { bottom: 0; background: linear-gradient(180deg,transparent 0%,rgba(0,0,0,.84) 70%,#000 100%); -webkit-mask-image: linear-gradient(180deg,transparent 0%,#000 65%,#000 100%); mask-image: linear-gradient(180deg,transparent 0%,#000 65%,#000 100%); }
+    #digital-archive-full-preview .dap-circular-scroll-note { position: absolute; top: calc(50% - 41vh - 28px); left: clamp(24px,6vw,72px); margin: 0; color: #d8b873; font-family: Inter, Arial, sans-serif; font-size: 11px; font-weight: 300; letter-spacing: .16em; line-height: 1.4; }
+    #digital-archive-full-preview .dap-merch-feature { position: absolute; top: 112px; right: 4vw; z-index: 6; width: min(62vw,860px); pointer-events: none; }
+    #digital-archive-full-preview .dap-merch-feature img { display: block; width: 100%; height: auto; object-fit: contain; }
+    #digital-archive-full-preview .dap-vermilion-page { min-height: 135vh; padding: 150px 0 130px; background: linear-gradient(180deg, #a42f0c 0%, #7a1f08 42%, #3a0b03 70%, #000 100%); }
+    #digital-archive-full-preview .dap-props-title { position: absolute; top: 20px; left: clamp(24px,7.5vw,96px); z-index: 20; display: block; width: min(190px,42vw); height: auto; }
+    #digital-archive-full-preview .dap-story-groups { width: min(860px, calc(100% - 48px)); display: flex; flex-direction: column; gap: 80px; }
+    #digital-archive-full-preview .dap-story-card {
+      display: grid;
+      min-height: 280px;
+      grid-template-columns: minmax(0,58%) minmax(0,42%);
+      overflow: hidden;
+      border: 1px solid rgba(215,220,223,.58);
+      background: rgba(22,6,2,.14);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.025);
+      transition: border-color .24s ease, box-shadow .24s ease;
+    }
+    #digital-archive-full-preview .dap-story-card:has(.dap-story-image:hover) { border-color: rgba(244,248,250,.96); box-shadow: 0 0 22px rgba(225,235,240,.28), inset 0 0 0 1px rgba(255,255,255,.12); }
+    #digital-archive-full-preview .dap-story-image { min-width: 0; overflow: hidden; border-right: 1px solid rgba(215,220,223,.42); }
+    #digital-archive-full-preview .dap-story-image img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .6s cubic-bezier(.22,1,.36,1); }
+    #digital-archive-full-preview .dap-story-image:hover img { transform: scale(1.025); }
+    #digital-archive-full-preview .dap-story-copy { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 180px; padding: 28px; color: #d8b873; font-family: Arial, sans-serif; font-size: clamp(14px,1.3vw,18px); font-weight: 300; line-height: 1.9; letter-spacing: .08em; text-align: left; white-space: pre-line; text-shadow: 0 2px 12px rgba(0,0,0,.55); }
+    #digital-archive-full-preview .dap-image-page { min-height: 390px; }
+    #digital-archive-full-preview .dap-page-9 { min-height: 58vh; }
+    #digital-archive-full-preview .dap-image-page.dap-from-black::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 1;
+      height: 30%;
+      background: linear-gradient(180deg, #000, rgba(0,0,0,.62) 52%, transparent);
+    }
+    #digital-archive-full-preview .dap-image-page.dap-from-black.dap-to-black::before {
+      height: 100%;
+      background:
+        linear-gradient(180deg, #000 0%, rgba(0,0,0,.62) 14%, transparent 34%),
+        linear-gradient(180deg, transparent 62%, rgba(0,0,0,.7) 84%, #000 100%);
+    }
+    #digital-archive-full-preview .dap-image-page.dap-from-red.dap-to-black::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(180deg, var(--dap-red) 0%, rgba(65,12,1,.68) 15%, transparent 36%),
+        linear-gradient(180deg, transparent 62%, rgba(0,0,0,.7) 84%, #000 100%);
+    }
+    #digital-archive-full-preview .dap-scene-title { position: absolute; top: 36%; left: 7%; z-index: 3; display: block; width: clamp(90px,11vw,160px); height: auto; pointer-events: none; }
+    #digital-archive-full-preview .dap-scene-page { display: flex; align-items: flex-start; padding: 6vh 0 0; background: #030506; }
+    #digital-archive-full-preview .dap-scene-main { overflow: hidden; border: 1px solid rgba(196,147,69,.35); border-radius: 8px; background: #070908; box-shadow: 0 28px 70px rgba(0,0,0,.45); }
+    #digital-archive-full-preview .dap-scene-stage {
+      position: relative;
+      min-height: 360px;
+      aspect-ratio: 16/7.4;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(196,147,69,.08), transparent 30%),
+        repeating-linear-gradient(90deg, transparent 0 92px, rgba(196,147,69,.035) 93px, transparent 94px),
+        repeating-linear-gradient(0deg, transparent 0 72px, rgba(149,185,189,.025) 73px, transparent 74px),
+        #050707;
+    }
+    #digital-archive-full-preview .dap-scene-stage > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    #digital-archive-full-preview .dap-scene-stage span { position: absolute; top: 18px; left: 18px; color: rgba(196,147,69,.75); font-size: 11px; letter-spacing: .22em; }
+    #digital-archive-full-preview .dap-scene-caption { display: grid; min-width: 0; min-height: 62px; grid-template-columns: auto auto minmax(0,1fr); align-items: center; gap: 18px; padding: 12px 20px; border-top: 1px solid rgba(196,147,69,.24); }
+    #digital-archive-full-preview .dap-scene-caption small { color: #c49345; letter-spacing: .22em; }
+    #digital-archive-full-preview .dap-scene-name { min-width: 0; overflow: hidden; color: #aeb4b7; font-size: 10px; letter-spacing: .12em; text-overflow: ellipsis; white-space: nowrap; }
+    #digital-archive-full-preview .dap-thumbs { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; margin-top: 12px; }
+    #digital-archive-full-preview .dap-thumb { position: relative; min-height: 65px; overflow: hidden; border: 1px solid rgba(196,147,69,.25); border-radius: 6px; background: #090b0b; color: rgba(255,255,255,.85); }
+    #digital-archive-full-preview .dap-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #digital-archive-full-preview .dap-thumb::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.25); }
+    #digital-archive-full-preview .dap-thumb span { position: relative; z-index: 1; text-shadow: 0 1px 8px #000; }
+    #digital-archive-full-preview .dap-thumb[aria-pressed='true'] { border-color: #c49345; color: #e2bd77; }
+    #digital-archive-full-preview .dap-footer { display: flex; justify-content: space-between; padding: 22px 30px; border-top: 1px solid rgba(255,255,255,.08); background: #000; color: rgba(255,255,255,.58); font-size: 10px; letter-spacing: .18em; }
+    @media (max-width: 700px) {
+      #digital-archive-full-preview .dap-nav { width: calc(100% - 12px); height: 64px; padding-inline: 38px; font-size: 11px; font-weight: 300; letter-spacing: .03em; }
+      #digital-archive-full-preview .dap-hero-title { margin-right: calc((100% - 100vw) / 2); transform: translateY(-9vh); }
+      #digital-archive-full-preview .dap-mark { width: 36px; height: 36px; }
+      #digital-archive-full-preview .dap-mark img { width: 34px; height: 34px; }
+      #digital-archive-full-preview .dap-content { width: calc(100% - 24px); }
+      #digital-archive-full-preview .dap-hero { min-height: 940px; grid-template-rows: 470px 1fr; }
+      #digital-archive-full-preview .dap-interlude { padding: 19.2vh 0 0; }
+      #digital-archive-full-preview .dap-interlude-frame { aspect-ratio: 3024/1964; min-height: 0; }
+      #digital-archive-full-preview .dap-world-copy { top: 20%; right: 24px; left: auto; width: 46%; font-size: 16px; line-height: 2; letter-spacing: .1em; }
+      #digital-archive-full-preview .dap-showcase p { font-size: 20px; }
+      #digital-archive-full-preview .dap-talents { padding: 0; }
+      #digital-archive-full-preview .dap-talents > .dap-content { padding-top: 42px; }
+      #digital-archive-full-preview .dap-photo-grid { gap: 56px; }
+      #digital-archive-full-preview .dap-photo { grid-template-columns: 1fr; gap: 18px; }
+      #digital-archive-full-preview .dap-photo-copy { order: 2; font-size: 15px; line-height: 2; }
+      #digital-archive-full-preview .dap-photo > img { grid-column: 1; grid-row: 1; }
+      #digital-archive-full-preview .dap-accordion { height: 280px; gap: 5px; margin-top: 112px; }
+      #digital-archive-full-preview .dap-panel { border-radius: 8px; }
+      #digital-archive-full-preview .dap-vermilion-page { padding: 110px 0 90px; }
+      #digital-archive-full-preview .dap-story-groups { width: calc(100% - 32px); gap: 48px; }
+      #digital-archive-full-preview .dap-story-card { min-height: 330px; grid-template-columns: 1fr; grid-template-rows: 62% 38%; }
+      #digital-archive-full-preview .dap-story-image { border-right: 0; border-bottom: 1px solid rgba(215,220,223,.42); }
+      #digital-archive-full-preview .dap-story-copy { padding: 20px; font-size: 15px; line-height: 1.9; }
+      #digital-archive-full-preview .dap-story-copy:empty { padding: 0; }
+      #digital-archive-full-preview .dap-circular-wrap { width: min(340px, calc(100% - 48px)); height: 78vh; min-height: 520px; margin-left: 24px; }
+      #digital-archive-full-preview .dap-merch-feature { top: 104px; right: 18px; width: min(78vw,390px); }
+      #digital-archive-full-preview .dap-poster-grid { grid-template-columns: 1fr; gap: 48px; }
+      #digital-archive-full-preview .dap-poster,
+      #digital-archive-full-preview .dap-poster:last-child { justify-content: center; }
+      #digital-archive-full-preview .dap-circular-track { gap: 22px; padding-block: 90px; }
+      #digital-archive-full-preview .dap-scene-stage { min-height: 250px; aspect-ratio: auto; }
+      #digital-archive-full-preview .dap-thumbs { grid-template-columns: repeat(5, 1fr); }
+      #digital-archive-full-preview .dap-thumb { min-height: 52px; }
+      #digital-archive-full-preview .dap-footer { padding-inline: 16px; }
+    }
+  </style>
+
+  <canvas class="dap-glow-cursor" aria-hidden="true"></canvas>
+  <span class="dap-glow-hotspot" aria-hidden="true"></span>
+  <nav class="dap-nav" aria-label="Primary navigation">
+    <svg class="dap-scroll-frame" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="dap-scroll-fill" d="M42 20H1118V12C1131 12 1143 17 1150 25V88C1150 101 1140 108 1126 108H42V20Z"></path>
+      <path d="M42 20H1118M42 106H1126C1141 106 1150 100 1150 88"></path>
+      <path d="M26 24C26 14 42 14 42 24V101C42 111 26 111 26 101V24Z"></path>
+      <path d="M26 24C26 17 42 17 42 24C42 30 26 30 26 24ZM26 99C26 92 42 92 42 99C42 107 26 107 26 99Z"></path>
+      <path d="M30 25V96M34 25V97"></path>
+      <path d="M1118 12C1132 12 1143 17 1150 25V88C1142 82 1130 79 1118 79V12Z"></path>
+      <path d="M1124 17V77M1128 18V78M1132 20V79"></path>
+      <path d="M1118 79C1131 79 1143 82 1150 88"></path>
+    </svg>
+    <a href="#dap-interlude">世界观</a><a href="#dap-talents">人物</a><a href="#dap-page-6">道具</a><a href="#dap-top" class="dap-mark" aria-label="首页"><img src="assets/nav-dragon-icon-preview.webp" alt=""></a><a href="#dap-scenes">场景</a><a href="#dap-page-10">周边</a><a href="#dap-archive">UE场景</a>
+  </nav>
+
+  <section id="dap-top" class="dap-section dap-hero">
+    <video class="dap-bg" autoplay loop muted playsinline preload="auto" poster="assets/hero-9026-preview.webp" aria-hidden="true">
+      <source src="assets/hero-cover.mp4" type="video/mp4">
+    </video>
+    <div class="dap-content">
+      <img class="dap-hero-title" src="assets/dragon-title-transparent-preview.webp" alt="旨龙 The Dragon's Calling">
+    </div>
+  </section>
+
+  <section id="dap-interlude" class="dap-section dap-interlude" aria-label="Night city interlude">
+    <img class="dap-world-title" src="assets/world-title-transparent-preview.webp" alt="世界观">
+    <div class="dap-interlude-frame">
+      <img class="dap-interlude-img" src="assets/world-interlude-preview.webp" alt="">
+    </div>
+    <div class="dap-interlude-caption-wrap">
+      <img class="dap-interlude-caption" src="assets/world-intro-caption-preview.webp" alt="阿禾不信有龙，直到那一天……">
+    </div>
+  </section>
+
+  <section id="dap-gallery" class="dap-section dap-showcase">
+    <img class="dap-bg" src="assets/page-02-preview.webp" alt="">
+    <div class="dap-content"></div>
+  </section>
+
+  <section id="dap-talents" class="dap-section dap-talents">
+    <div class="dap-content">
+      <div class="dap-person"><img src="assets/character-title-gold-preview.webp" alt="人物"></div><div class="dap-divider"></div>
+      <div class="dap-photo-grid">
+        <figure class="dap-photo"><div class="dap-photo-copy">　　阿禾，十三岁，出身世代制作龙头的匠人家庭，性格倔强好奇，凡事相信亲眼所见、亲手验证，胆大执着却偶尔莽撞。</div><img src="assets/character-ahe-preview.webp" alt=""></figure>
+        <figure class="dap-photo"><div class="dap-photo-copy">　　阿禾的奶奶，熟悉龙灯旧俗，手艺精湛、性情温和沉静，始终守护着祖辈传下的规矩与敬意。</div><img src="assets/character-ama-preview.webp" alt=""></figure>
+      </div>
+      <div class="dap-accordion" aria-label="Archive gallery">
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-01-preview.webp"><img src="assets/monster-9208-preview.webp" alt=""><span>妖怪 01</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-02-preview.webp"><img src="assets/monster-9211-preview.webp" alt=""><span>妖怪 02</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-03-preview.webp" data-active="true"><img src="assets/monster-9213-preview.webp" alt=""><span>妖怪 03</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-04-preview.webp"><img src="assets/monster-9214-preview.webp" alt=""><span>妖怪 04</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-05-preview.webp"><img src="assets/monster-9210-preview.webp" alt=""><span>妖怪 05</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-06-preview.webp"><img src="assets/monster-9215-preview.webp" alt=""><span>妖怪 06</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-07-preview.webp"><img src="assets/monster-9219-preview.webp" alt=""><span>妖怪 07</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-08-preview.webp"><img src="assets/monster-9220-preview.webp" alt=""><span>妖怪 08</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-09-preview.webp"><img src="assets/monster-9212-preview.webp" alt=""><span>妖怪 09</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-10-preview.webp"><img src="assets/monster-3356-preview.webp" alt=""><span>妖怪 10</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-11-preview.webp"><img src="assets/monster-3355-preview.webp" alt=""><span>妖怪 11</span></div>
+        <div class="dap-panel" data-color="true" data-detail="assets/monster-detail-12-preview.webp"><img src="assets/monster-9207-preview.webp" alt=""><span>妖怪 12</span></div>
+      </div>
+      <p class="dap-monster-note">可点击查看妖怪属性</p>
+    </div>
+  </section>
+
+  <dialog class="dap-note-dialog" aria-label="Image annotation">
+    <img class="dap-note-image" alt="">
+    <button class="dap-note-close" type="button" aria-label="Close annotation" title="Close">&times;</button>
+  </dialog>
+
+  <section id="dap-journal" class="dap-section dap-quote">
+    <img class="dap-bg" src="assets/journal-3102-preview.webp" alt=""><div class="dap-red-transition" aria-hidden="true"></div>
+  </section>
+
+  <section id="dap-page-6" class="dap-section dap-vermilion-page" aria-label="Page 6">
+    <svg class="dap-props-title" viewBox="0 0 260 126" role="img" aria-label="道具">
+      <defs><mask id="dap-props-title-mask" x="0" y="0" width="260" height="126" maskUnits="userSpaceOnUse" style="mask-type:luminance"><image href="assets/props-title-source-preview.webp" x="0" y="0" width="260" height="126"></image></mask></defs>
+      <rect x="0" y="0" width="260" height="126" fill="#f0bd45" mask="url(#dap-props-title-mask)"></rect>
+    </svg>
+    <div class="dap-content dap-story-groups">
+      <article class="dap-story-card"><div class="dap-story-image"><img src="assets/story-02-preview.webp" alt=""></div><div class="dap-story-copy" aria-label="Text area 1">　　阿禾为村庄庆典制作的龙头，装上祖传龙鳞后，便可随舞龙仪式护送神龙返回妖界。</div></article>
+      <article class="dap-story-card"><div class="dap-story-image"><img src="assets/story-03-preview.webp" alt=""></div><div class="dap-story-copy" aria-label="Text area 2">　　一只代代相传的乌木盒，暗红软布中供奉着古老龙鳞。每逢岁末，龙鳞便会被装上龙头，成为送龙归界的重要信物。</div></article>
+      <article class="dap-story-card"><div class="dap-story-image"><img src="assets/story-04-preview.webp" alt=""></div><div class="dap-story-copy" aria-label="Text area 3">　　泛起金光的龙鳞，脱离木盒飞向妖界。它一路横冲直撞，也将紧追不舍的阿禾带入了绮丽的妖怪世界。</div></article>
+    </div>
+  </section>
+  <section class="dap-section dap-image-page dap-from-black dap-to-black" aria-label="Page 7"><img class="dap-bg" src="assets/page-06-preview.webp" alt=""><img class="dap-scene-title" src="assets/scene-title-transparent-preview.webp" alt="场景"></section>
+
+  <section id="dap-scenes" class="dap-section dap-scene-page" aria-label="Page 8 scene display">
+    <div class="dap-content">
+      <div class="dap-scene-main">
+        <div class="dap-scene-stage"><img src="assets/scene-01-preview.webp" alt=""><span>01</span></div>
+        <div class="dap-scene-caption"><small>SCENE</small><strong>01</strong><span class="dap-scene-name">阿禾家中</span></div>
+      </div>
+      <div class="dap-thumbs" aria-label="Scene selectors"></div>
+    </div>
+  </section>
+
+  <section id="dap-archive" class="dap-section dap-image-page dap-page-9 dap-from-black dap-to-black" aria-label="Page 9"><img class="dap-bg" src="assets/page-08-preview.webp" alt=""></section>
+  <section id="dap-page-10" class="dap-section dap-circular-page" aria-label="Page 10 circular gallery">
+    <p class="dap-circular-heading">周边设计</p>
+    <div class="dap-circular-wrap">
+      <div class="dap-circular-gallery" aria-label="Circular image gallery">
+        <div class="dap-circular-track">
+        <figure class="dap-circular-item"><img src="assets/gallery-3271-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3267-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3268-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3269-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3270-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3272-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3273-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3274-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3271-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3267-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3268-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3269-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3270-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3272-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3273-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3274-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3271-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3267-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3268-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3269-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3270-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3272-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3273-preview.webp" alt=""></figure>
+        <figure class="dap-circular-item"><img src="assets/gallery-3274-preview.webp" alt=""></figure>
+        </div>
+      </div>
+    </div>
+    <p class="dap-circular-scroll-note">上下滑动下查看更多</p>
+    <div class="dap-merch-feature" aria-label="盲盒展示">
+      <img src="assets/merch-feature-preview.webp" alt="盲盒与展开图">
+    </div>
+  </section>
+  <section class="dap-circular-spacer" aria-label="角色贴纸展示">
+    <figure class="dap-sticker-poster"><img src="assets/poster-9269-preview.webp" alt="阿禾角色贴纸设计" loading="lazy"></figure>
+    <figure class="dap-sticker-poster"><img src="assets/poster-9270-preview.webp" alt="阿禾贴纸实物展示" loading="lazy"></figure>
+  </section>
+  <div class="dap-circular-tail" aria-label="海报设计">
+    <div class="dap-circular-tail-inner">
+      <div class="dap-circular-tail-rule"></div>
+      <p class="dap-circular-tail-label">海报设计</p>
+      <div class="dap-poster-grid">
+        <figure class="dap-poster"><img src="assets/poster-9019-preview.webp" alt="海报设计图一"></figure>
+        <figure class="dap-poster"><img src="assets/poster-9021-preview.webp" alt="海报设计图二"></figure>
+      </div>
+      <figure class="dap-world-mountain-wrap">
+        <img class="dap-world-mountain-banner" src="assets/world-mountain-banner-preview.webp" alt="云山世界观横幅" loading="lazy">
+        <img class="dap-ue-scenes-title" src="assets/ue-scenes-title-preview.webp" alt="UE场景展示" loading="lazy">
+      </figure>
+    </div>
+  </div>
+  <section class="dap-after-mountain-page" aria-label="视频展示预留区">
+    <div class="dap-video-placeholder" aria-label="视频位置一">
+      <video controls playsinline preload="metadata">
+        <source src="assets/ue-video-final.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="dap-video-placeholder" aria-label="视频位置二">
+      <video controls playsinline preload="metadata">
+        <source src="assets/ue-video-restaurant.mp4" type="video/mp4">
+      </video>
+    </div>
+  </section>
+  <section class="dap-ending-page" aria-label="尾页">
+    <img src="assets/ending-frame-preview.webp" alt="阿禾手持龙鳞" loading="lazy">
+  </section>
+
+  <script>
+    (() => {
+      const root = document.getElementById('digital-archive-full-preview');
+      const heroVideo = root.querySelector('#dap-top video');
+      const playHeroVideo = () => {
+        heroVideo.muted = true;
+        const playback = heroVideo.play();
+        if (playback) playback.catch(() => {});
+      };
+      heroVideo.addEventListener('canplay', playHeroVideo);
+      heroVideo.addEventListener('ended', playHeroVideo);
+      addEventListener('pageshow', playHeroVideo);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) playHeroVideo();
+      });
+      new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) playHeroVideo();
+      }, { threshold: .08 }).observe(root.querySelector('#dap-top'));
+      playHeroVideo();
+      const panels = root.querySelectorAll('.dap-panel');
+      const noteDialog = root.querySelector('.dap-note-dialog');
+      const noteClose = root.querySelector('.dap-note-close');
+      const noteImage = root.querySelector('.dap-note-image');
+      let noteTrigger = null;
+      const closeNote = () => {
+        if (noteDialog.open) noteDialog.close();
+      };
+      const openNote = (panel) => {
+        noteTrigger = panel;
+        noteImage.src = panel.dataset.detail || '';
+        noteImage.alt = `${panel.querySelector('span')?.textContent || '妖怪'}详情`;
+        document.body.style.overflow = 'hidden';
+        if (!noteDialog.open) noteDialog.showModal();
+      };
+      panels.forEach((panel) => {
+        panel.setAttribute('role', 'button');
+        panel.setAttribute('tabindex', '0');
+        panel.setAttribute('aria-haspopup', 'dialog');
+        panel.addEventListener('pointerenter', () => {
+          panels.forEach((item) => item.removeAttribute('data-active'));
+          panel.setAttribute('data-active', 'true');
+        });
+        panel.addEventListener('click', () => openNote(panel));
+        panel.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openNote(panel);
+          }
+        });
+      });
+      noteClose.addEventListener('click', closeNote);
+      noteDialog.addEventListener('close', () => {
+        document.body.style.overflow = '';
+        noteTrigger?.focus();
+      });
+      noteDialog.addEventListener('click', (event) => {
+        const bounds = noteDialog.getBoundingClientRect();
+        const outside = event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom;
+        if (outside) closeNote();
+      });
+      addEventListener('keydown', (event) => {
+        if (event.key === 'Tab' && noteDialog.open) {
+          event.preventDefault();
+          noteClose.focus();
+        }
+      });
+      const thumbs = root.querySelector('.dap-thumbs');
+      const sceneImages = ['assets/scene-01-preview.webp', 'assets/scene-02-preview.webp', 'assets/scene-03-preview.webp', 'assets/scene-04-preview.webp', 'assets/scene-05-preview.webp', 'assets/scene-06-preview.webp', 'assets/scene-07-preview.webp', 'assets/scene-08-preview.webp', 'assets/scene-09-preview.webp', 'assets/scene-10-preview.webp'];
+      const sceneNames = ['阿禾家中', '村庄街景', '梯田', '竹林', '吊桥', '妖界街景', '角斗场', '酒楼二楼', '妖界河道', '人间小溪'];
+      const stageImage = root.querySelector('.dap-scene-stage img');
+      const stageIndex = root.querySelector('.dap-scene-stage span');
+      const captionIndex = root.querySelector('.dap-scene-caption strong');
+      const captionName = root.querySelector('.dap-scene-name');
+      for (let index = 0; index < 10; index += 1) {
+        const button = document.createElement('button');
+        const number = String(index + 1).padStart(2, '0');
+        button.type = 'button';
+        button.className = 'dap-thumb';
+        const image = document.createElement('img');
+        const label = document.createElement('span');
+        image.src = sceneImages[index];
+        image.alt = '';
+        label.textContent = number;
+        button.append(image, label);
+        button.setAttribute('aria-label', `Scene ${index + 1}: ${sceneNames[index]}`);
+        button.setAttribute('aria-pressed', String(index === 0));
+        const activateScene = () => {
+          root.querySelectorAll('.dap-thumb').forEach((item) => item.setAttribute('aria-pressed', 'false'));
+          button.setAttribute('aria-pressed', 'true');
+          stageImage.src = sceneImages[index];
+          stageIndex.textContent = number;
+          captionIndex.textContent = number;
+          captionName.textContent = sceneNames[index];
+        };
+        button.addEventListener('pointerenter', activateScene);
+        button.addEventListener('focus', activateScene);
+        button.addEventListener('click', activateScene);
+        thumbs.append(button);
+      }
+      const circular = root.querySelector('.dap-circular-gallery');
+      const circularTrack = root.querySelector('.dap-circular-track');
+      let circularTarget = 0;
+      let circularCurrent = 0;
+      let circularDrag = false;
+      let circularStartY = 0;
+      let circularStartScroll = 0;
+      const circularCenter = () => {
+        const group = circularTrack.scrollHeight / 3;
+        circularCurrent = group;
+        circularTarget = group;
+        circular.scrollTop = group;
+      };
+      requestAnimationFrame(circularCenter);
+      addEventListener('resize', circularCenter);
+      circular.addEventListener('wheel', (event) => {
+        event.preventDefault();
+        circularTarget += (Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX) * 2;
+      }, { passive: false });
+      circular.addEventListener('pointerdown', (event) => {
+        circularDrag = true;
+        circularStartY = event.clientY;
+        circularStartScroll = circularTarget;
+        circular.setPointerCapture(event.pointerId);
+        circular.dataset.dragging = 'true';
+      });
+      circular.addEventListener('pointermove', (event) => {
+        if (circularDrag) circularTarget = circularStartScroll - (event.clientY - circularStartY) * 2;
+      });
+      const endCircularDrag = (event) => {
+        circularDrag = false;
+        circular.dataset.dragging = 'false';
+        if (circular.hasPointerCapture(event.pointerId)) circular.releasePointerCapture(event.pointerId);
+      };
+      circular.addEventListener('pointerup', endCircularDrag);
+      circular.addEventListener('pointercancel', endCircularDrag);
+      const animateCircular = () => {
+        const group = circularTrack.scrollHeight / 3;
+        if (circularTarget < group * .5) { circularTarget += group; circularCurrent += group; }
+        if (circularTarget > group * 2.5) { circularTarget -= group; circularCurrent -= group; }
+        circularCurrent += (circularTarget - circularCurrent) * .05;
+        circular.scrollTop = circularCurrent;
+        requestAnimationFrame(animateCircular);
+      };
+      requestAnimationFrame(animateCircular);
+    })();
+  </script>
+  <script>
+    (() => {
+      if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const config = {
+        color: { r: 234, g: 179, b: 8 },
+        secondaryColor: { r: 255, g: 255, b: 255 },
+        trailLength: 10,
+        trailWidth: 4,
+        trailTaper: .91,
+        followSpeed: .3,
+        glowIntensity: 1.9,
+        glowSpread: 2.95,
+        hotspot: .93,
+        opacity: 1,
+        pulseSpeed: 3.1,
+        noiseStrength: .13,
+        idleTimeout: 1300,
+        fadeDuration: 2400,
+      };
+      const canvas = document.querySelector('#digital-archive-full-preview .dap-glow-cursor');
+      const head = document.querySelector('#digital-archive-full-preview .dap-glow-hotspot');
+      const context = canvas.getContext('2d', { alpha: true });
+      const points = Array.from({ length: config.trailLength }, () => ({ x: 0, y: 0 }));
+      const pointer = { x: 0, y: 0, active: false, inside: false };
+      let width = innerWidth;
+      let height = innerHeight;
+      let ratio = 1;
+      let lastMoveTime = 0;
+
+      const resize = () => {
+        width = innerWidth;
+        height = innerHeight;
+        ratio = Math.min(devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      };
+
+      const handlePointerMove = (event) => {
+        if (event.pointerType === 'touch') return;
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        pointer.inside = true;
+        lastMoveTime = performance.now();
+
+        if (!pointer.active) {
+          pointer.active = true;
+          points.forEach((point) => {
+            point.x = pointer.x;
+            point.y = pointer.y;
+          });
+        }
+      };
+
+      const hide = () => {
+        pointer.inside = false;
+        lastMoveTime = performance.now() - config.idleTimeout;
+      };
+
+      const drawSegment = (from, to, lineWidth, alpha, color) => {
+        context.beginPath();
+        context.moveTo(from.x, from.y);
+        context.lineTo(to.x, to.y);
+        context.lineWidth = lineWidth;
+        context.strokeStyle = `rgba(${color.r},${color.g},${color.b},${alpha})`;
+        context.stroke();
+      };
+
+      const render = (now) => {
+        context.clearRect(0, 0, width, height);
+
+        if (pointer.active) {
+          points[0].x += (pointer.x - points[0].x) * config.followSpeed;
+          points[0].y += (pointer.y - points[0].y) * config.followSpeed;
+
+          for (let index = 1; index < points.length; index += 1) {
+            const follow = config.followSpeed * (.78 - index / points.length * .2);
+            points[index].x += (points[index - 1].x - points[index].x) * follow;
+            points[index].y += (points[index - 1].y - points[index].y) * follow;
+          }
+
+          const idleElapsed = now - lastMoveTime;
+          const idleOpacity = !pointer.inside || idleElapsed > config.idleTimeout
+            ? Math.max(0, 1 - Math.max(0, idleElapsed - config.idleTimeout) / config.fadeDuration)
+            : 1;
+          const cursorOpacity = config.opacity * idleOpacity;
+          const pulse = 1 + Math.sin(now * .0025 * config.pulseSpeed) * .08;
+
+          context.globalCompositeOperation = 'lighter';
+          context.lineCap = 'round';
+          context.lineJoin = 'round';
+          context.shadowColor = `rgba(${config.color.r},${config.color.g},${config.color.b},${Math.min(.8, .2 * config.glowIntensity)})`;
+          context.shadowBlur = 8 * config.glowSpread * config.glowIntensity * pulse;
+
+          for (let index = points.length - 1; index > 0; index -= 1) {
+            const headWeight = 1 - index / (points.length - 1);
+            const taper = 1 - config.trailTaper + config.trailTaper * headWeight;
+            const alpha = cursorOpacity * (.04 + headWeight * .32) * Math.min(1.35, config.glowIntensity * .55);
+            const noise = config.noiseStrength * 10 * (1 - headWeight);
+            const phase = now * .004 * config.pulseSpeed + index * 1.73;
+            const from = {
+              x: points[index].x + Math.sin(phase) * noise,
+              y: points[index].y + Math.cos(phase * 1.13) * noise,
+            };
+            const to = {
+              x: points[index - 1].x + Math.sin(phase - 1.73) * noise,
+              y: points[index - 1].y + Math.cos((phase - 1.73) * 1.13) * noise,
+            };
+            drawSegment(from, to, config.trailWidth * taper * config.glowSpread * 2.1, alpha * .32, config.color);
+            drawSegment(from, to, Math.max(.45, config.trailWidth * taper), alpha, config.color);
+            drawSegment(from, to, Math.max(.25, config.trailWidth * taper * .28), alpha * .72, config.secondaryColor);
+          }
+
+          const current = points[0];
+          const radius = Math.max(7, config.hotspot * 7 * config.glowSpread) * pulse;
+          const glow = context.createRadialGradient(current.x, current.y, 0, current.x, current.y, radius);
+          glow.addColorStop(0, `rgba(${config.secondaryColor.r},${config.secondaryColor.g},${config.secondaryColor.b},${Math.min(1, cursorOpacity)})`);
+          glow.addColorStop(.18, `rgba(${config.color.r},${config.color.g},${config.color.b},${Math.min(1, cursorOpacity * .92)})`);
+          glow.addColorStop(.52, `rgba(${config.color.r},${config.color.g},${config.color.b},${cursorOpacity * .34})`);
+          glow.addColorStop(1, `rgba(${config.color.r},${config.color.g},${config.color.b},0)`);
+          context.shadowBlur = radius * config.glowIntensity;
+          context.fillStyle = glow;
+          context.beginPath();
+          context.arc(current.x, current.y, radius, 0, Math.PI * 2);
+          context.fill();
+
+          const hotspotSize = Math.max(3, config.hotspot * 4);
+          head.style.opacity = cursorOpacity;
+          head.style.transform = `translate3d(${current.x - hotspotSize / 2}px,${current.y - hotspotSize / 2}px,0)`;
+          head.style.width = `${hotspotSize}px`;
+          head.style.height = `${hotspotSize}px`;
+        }
+
+        context.shadowBlur = 0;
+        context.globalCompositeOperation = 'source-over';
+        requestAnimationFrame(render);
+      };
+
+      resize();
+      addEventListener('resize', resize, { passive: true });
+      addEventListener('pointermove', handlePointerMove, { passive: true });
+      addEventListener('blur', hide);
+      document.documentElement.addEventListener('pointerleave', hide);
+      requestAnimationFrame(render);
+    })();
+  </script>
+</div>
+
+</body>
+</html>
