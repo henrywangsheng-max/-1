@@ -285,7 +285,7 @@
     #digital-archive-full-preview .dap-circular-tail-rule { border-top: 1px solid rgba(191,195,199,.7); }
     #digital-archive-full-preview .dap-circular-tail-label { margin: 20px 0 0; color: #bfc3c7; text-align: left; font-size: 14px; letter-spacing: .2em; }
     #digital-archive-full-preview .dap-poster-grid { display: grid; width: min(900px,100%); grid-template-columns: repeat(2,minmax(0,1fr)); gap: 128px; margin: 48px auto 0; }
-    #digital-archive-full-preview .dap-world-mountain-wrap { position: relative; left: 50%; width: 100vw; margin: 12vh 0 0 -50vw; overflow: hidden; }
+    #digital-archive-full-preview .dap-world-mountain-wrap { position: relative; left: 50%; width: 100vw; margin: 12vh 0 0 -50vw; overflow: hidden; scroll-margin-top: 96px; }
     #digital-archive-full-preview .dap-world-mountain-wrap::before,
     #digital-archive-full-preview .dap-world-mountain-wrap::after { content: ''; position: absolute; right: 0; left: 0; z-index: 1; height: 38%; pointer-events: none; }
     #digital-archive-full-preview .dap-world-mountain-wrap::before { top: 0; height: 76%; background: linear-gradient(180deg,#000 0%,rgba(0,0,0,.94) 24%,rgba(0,0,0,.68) 58%,rgba(0,0,0,.26) 82%,transparent 100%); }
@@ -438,7 +438,7 @@
       <path d="M1124 17V77M1128 18V78M1132 20V79"></path>
       <path d="M1118 79C1131 79 1143 82 1150 88"></path>
     </svg>
-    <a href="#dap-interlude">世界观</a><a href="#dap-talents">人物</a><a href="#dap-page-6">道具</a><a href="#dap-top" class="dap-mark" aria-label="首页"><img src="assets/nav-dragon-icon-preview.webp" alt=""></a><a href="#dap-scenes">场景</a><a href="#dap-page-10">周边</a><a href="#dap-archive">UE场景</a>
+    <a href="#dap-interlude">世界观</a><a href="#dap-talents">人物</a><a href="#dap-page-6">道具</a><a href="#dap-top" class="dap-mark" aria-label="首页"><img src="assets/nav-dragon-icon-preview.webp" alt=""></a><a href="#dap-scenes">场景</a><a href="#dap-page-10">周边</a><a href="#dap-ue-scenes">UE场景</a>
   </nav>
 
   <section id="dap-top" class="dap-section dap-hero">
@@ -572,7 +572,7 @@
         <figure class="dap-poster"><img src="assets/poster-9019-preview.webp" alt="海报设计图一"></figure>
         <figure class="dap-poster"><img src="assets/poster-9021-preview.webp" alt="海报设计图二"></figure>
       </div>
-      <figure class="dap-world-mountain-wrap">
+      <figure id="dap-ue-scenes" class="dap-world-mountain-wrap" aria-label="UE场景展示">
         <img class="dap-world-mountain-banner" src="assets/world-mountain-banner-preview.webp" alt="云山世界观横幅" loading="lazy">
         <img class="dap-ue-scenes-title" src="assets/ue-scenes-title-preview.webp" alt="UE场景展示" loading="lazy">
       </figure>
